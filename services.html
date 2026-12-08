@@ -281,7 +281,7 @@
               </div>
               <div>
                 <label for="update-apt-time">Time</label>
-                <input type="time" id="update-apt-time" name="APT_TIME">
+                <input type="time" id="update-apt-time" name="APT_TIME" min="09:00" max="21:00">
               </div>
               <button type="submit">Apply</button>
             </form>
@@ -329,7 +329,7 @@
               </div>
               <div>
                 <label for="update-cus-name">Full Name</label>
-                <input type="text" id="update-cus-name" name="CUS_NAME" placeholder="Letters only">
+                <input type="text" id="update-cus-name" name="CUS_NAME" placeholder="Letters only" pattern="[A-Za-z]+(\s+[A-Za-z]+)*" title="Letters and spaces only">
               </div>
               <div>
                 <label for="update-cus-age">Age</label>
@@ -337,7 +337,7 @@
               </div>
               <div>
                 <label for="update-cus-phone">Phone Number</label>
-                <input type="tel" id="update-cus-phone" name="CUS_PHONE" placeholder="e.g., 09XXXXXXXXX">
+                <input type="tel" id="update-cus-phone" name="CUS_PHONE" placeholder="e.g., 09171234567" maxlength="11" inputmode="numeric" pattern="09[0-9]{9}" title="11-digit number starting with 09">
               </div>
               <button type="submit">Apply</button>
             </form>
@@ -379,7 +379,7 @@
             <form id="addBarberForm" method="POST">
               <div>
                 <label for="add-brb-name">Barber Full Name</label>
-                <input type="text" id="add-brb-name" name="BRB_NAME" placeholder="e.g., Marco Santos" required>
+                <input type="text" id="add-brb-name" name="BRB_NAME" placeholder="e.g., Marco Santos" pattern="[A-Za-z]+(\s+[A-Za-z]+)*" title="Letters and spaces only" required>
               </div>
               <button type="submit">Add</button>
             </form>
@@ -396,7 +396,7 @@
               </div>
               <div>
                 <label for="update-brb-name">Barber Name</label>
-                <input type="text" id="update-brb-name" name="BRB_NAME" placeholder="Letters only" required>
+                <input type="text" id="update-brb-name" name="BRB_NAME" placeholder="Letters only" pattern="[A-Za-z]+(\s+[A-Za-z]+)*" title="Letters and spaces only" required>
               </div>
               <button type="submit">Apply</button>
             </form>

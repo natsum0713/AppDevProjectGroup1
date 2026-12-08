@@ -1,14 +1,4 @@
 /* ============================================================================
-   Pulido's Barber — Main Client-Side Script (100% Vanilla JavaScript)
-   Handles:
-   1. Staff login authentication & modal controls
-   2. Regex-based input validation for customer booking & admin forms
-   3. Temporary in-memory data storage (ready to connect to Node.js later)
-   4. Admin panel table rendering, tab switching, and CRUD operations
-   5. Mobile navigation menu toggle
-   ============================================================================ */
-
-/* ============================================================================
    1. CONFIGURATION & TEMPORARY IN-MEMORY DATA
    ============================================================================ */
 
@@ -21,7 +11,7 @@ const staffAccount = {
   }
 };
 
-// Temporary in-memory tables (replace with Node.js backend API calls later)
+// Temporary in-memory tables
 const database = {
   appointments: [],
   customers: [],
@@ -33,10 +23,10 @@ const database = {
    2. REGULAR EXPRESSIONS (REGEX) FOR VALIDATION
    ============================================================================ */
 
-// Matches letters and single/multiple spaces only (no numbers or symbols)
+// Matches letters and spaces only (no numbers or special characters)
 const NAME_REGEX = /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/;
 
-// Matches Philippine 11-digit mobile numbers starting with "09"
+// Matches Philippine 11-digit mobile numbers starting with "09" (numbers only)
 const PHONE_REGEX = /^09\d{9}$/;
 
 // Matches whole numbers from 1 to 120 for customer age
@@ -48,18 +38,95 @@ const CUS_ID_REGEX = /^CU\d{3,}$/;
 const BRB_ID_REGEX = /^BR\d{3,}$/;
 const SRV_ID_REGEX = /^SR\d{3,}$/;
 
-// Matches HTML <input type="date"> format (YYYY-MM-DD)
-const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+// Matches HTML <input type="date"> format (YYYY-MM-DD, numbers only with hyphens)
+const DATE_REGEX = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
-// Matches 24-hour <input type="time"> format (HH:MM)
-const TIME_24_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
+// Matches 24-hour <input type="time"> format strictly between 09:00 and 21:00 (9 AM - 9 PM)
+const TIME_24_REGEX = /^(?:(?:09|1\d|20):[0-5]\d|21:00)$/;
 
-// Matches 12-hour display times such as "9 AM", "10:30 AM", or "2 PM"
-const TIME_12_REGEX = /^(1[0-2]|[1-9])(?::([0-5]\d))?\s*(AM|PM)$/i;
+// Matches 12-hour display times strictly between 9 AM and 9 PM (e.g., "9 AM", "2:30 PM", "9 PM")
+const TIME_12_REGEX = /^(?:(?:9|10|11)(?::[0-5]\d)?\s*AM|(?:12|[1-8])(?::[0-5]\d)?\s*PM|9(?::00)?\s*PM)$/i;
 
 /* ============================================================================
-   3. HELPER FUNCTIONS (ID GENERATION, TIME FORMATTING, & MODALS)
+   3. HELPER FUNCTIONS (ID GENERATION, DATE/TIME VALIDATION, & MODALS)
    ============================================================================ */
+
+// Returns today's local date in YYYY-MM-DD format
+function getTodayDateString() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+// Validates that a YYYY-MM-DD string is a real calendar date (e.g., rejects 2026-02-30)
+function isValidCalendarDate(dateStr) {
+  if (!DATE_REGEX.test(dateStr)) {
+    return false;
+  }
+
+  const [year, month, day] = dateStr.split("-").map(Number);
+  const parsed = new Date(year, month - 1, day);
+
+  return (
+    parsed.getFullYear() === year &&
+    parsed.getMonth() === month - 1 &&
+    parsed.getDate() === day
+  );
+}
+
+// Returns true if the given YYYY-MM-DD date is strictly before today
+function isPastDate(dateStr) {
+  return dateStr < getTodayDateString();
+}
+
+// Applies real-time input restrictions and dynamic min date constraints
+function setupInputRestrictions() {
+  // Enforce letters and spaces only on all name inputs
+  const nameFieldIds = [
+    "fullname",
+    "update-cus-name",
+    "add-brb-name",
+    "update-brb-name"
+  ];
+  nameFieldIds.forEach((id) => {
+    const input = document.getElementById(id);
+    if (input) {
+      input.addEventListener("input", () => {
+        input.value = input.value.replace(/[^A-Za-z\s]/g, "");
+      });
+    }
+  });
+
+  // Enforce digits only (max 11 digits) on all phone number inputs
+  const phoneFieldIds = ["phonenumber", "update-cus-phone"];
+  phoneFieldIds.forEach((id) => {
+    const input = document.getElementById(id);
+    if (input) {
+      input.addEventListener("input", () => {
+        input.value = input.value.replace(/\D/g, "").slice(0, 11);
+      });
+    }
+  });
+
+  // Disable past dates in date pickers dynamically
+  const today = getTodayDateString();
+  const dateFieldIds = ["date", "update-apt-date"];
+  dateFieldIds.forEach((id) => {
+    const input = document.getElementById(id);
+    if (input) {
+      input.min = today;
+    }
+  });
+
+  // Restrict time picker to 09:00 - 21:00 (9 AM - 9 PM)
+  const updateAptTime = document.getElementById("update-apt-time");
+  if (updateAptTime) {
+    updateAptTime.min = "09:00";
+    updateAptTime.max = "21:00";
+  }
+}
 
 // Generates the next sequential ID (e.g., AP001, CU002, BR003, SR004)
 function makeId(list, key, prefix) {
@@ -91,7 +158,7 @@ function convertToTimeInput(timeText) {
     return timeText;
   }
 
-  const match = timeText.match(TIME_12_REGEX);
+  const match = timeText.match(/^(1[0-2]|[1-9])(?::([0-5]\d))?\s*(AM|PM)$/i);
   if (!match) {
     return "";
   }
@@ -111,7 +178,7 @@ function convertToTimeInput(timeText) {
 
 // Converts 24-hour time ("14:30") into readable 12-hour display time ("2:30 PM" or "2 PM")
 function formatDisplayTime(time24) {
-  const match = time24.match(TIME_24_REGEX);
+  const match = time24.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
   if (!match) {
     return time24;
   }
@@ -174,30 +241,45 @@ function setupReservationForm() {
     const timeSelect = document.getElementById("time");
     const barberSelect = document.getElementById("barber");
 
-    // Validate required fields using Regex
+    // Validate full name (letters and spaces only)
     if (!NAME_REGEX.test(fullName)) {
       alert("Full name must contain letters and spaces only.");
       return;
     }
 
+    // Validate age (1 - 120)
     if (!AGE_REGEX.test(ageText)) {
       alert("Please enter a valid age between 1 and 120.");
       return;
     }
 
+    // Validate phone number (starts with 09, 11 digits, numbers only)
     if (!PHONE_REGEX.test(phone)) {
-      alert("Phone number must be 11 digits starting with 09 (e.g., 09171234567).");
+      alert("Phone number must be 11 digits starting with 09 and contain numbers only (e.g., 09171234567).");
       return;
     }
 
-    if (dateValue !== "" && !DATE_REGEX.test(dateValue)) {
-      alert("Please enter a valid preferred date.");
+    // Validate preferred date (valid YYYY-MM-DD numeric date and not in the past)
+    if (dateValue !== "") {
+      if (!isValidCalendarDate(dateValue)) {
+        alert("Please enter a valid date in YYYY-MM-DD format.");
+        return;
+      }
+      if (isPastDate(dateValue)) {
+        alert("Preferred date cannot be in the past. Please choose today or a future date.");
+        return;
+      }
+    }
+
+    // Validate preferred time (9 AM - 9 PM only)
+    const timeText = getSelectedText(timeSelect);
+    if (!TIME_12_REGEX.test(timeText)) {
+      alert("Preferred time must be between 9 AM and 9 PM only.");
       return;
     }
 
     const dateText = dateValue === "" ? "TBD" : dateValue;
     const serviceText = getSelectedText(helpSelect);
-    const timeText = getSelectedText(timeSelect);
     const barberText = getSelectedText(barberSelect);
 
     // Save the new customer record
@@ -337,7 +419,7 @@ function renderTables() {
       document.getElementById("update-apt-cus-id").value = CUS_ID;
       document.getElementById("update-apt-brb-id").value = BRB_ID;
       document.getElementById("update-apt-srv-id").value = SRV_ID;
-      document.getElementById("update-apt-date").value = DATE_REGEX.test(APT_DATE) ? APT_DATE : "";
+      document.getElementById("update-apt-date").value = isValidCalendarDate(APT_DATE) ? APT_DATE : "";
       document.getElementById("update-apt-time").value = convertToTimeInput(APT_TIME);
     });
 
@@ -495,22 +577,28 @@ function setupAdminPanel() {
     }
 
     if (brbId !== "" && !BRB_ID_REGEX.test(brbId.toUpperCase()) && !NAME_REGEX.test(brbId)) {
-      alert("Enter a valid Barber ID (e.g., BR001) or barber name.");
+      alert("Enter a valid Barber ID (e.g., BR001) or barber name (letters only).");
       return;
     }
 
     if (srvId !== "" && !SRV_ID_REGEX.test(srvId.toUpperCase()) && !NAME_REGEX.test(srvId)) {
-      alert("Enter a valid Service ID (e.g., SR001) or service name.");
+      alert("Enter a valid Service ID (e.g., SR001) or service name (letters only).");
       return;
     }
 
-    if (date !== "" && !DATE_REGEX.test(date)) {
-      alert("Please enter a valid date.");
-      return;
+    if (date !== "") {
+      if (!isValidCalendarDate(date)) {
+        alert("Please enter a valid date in YYYY-MM-DD format.");
+        return;
+      }
+      if (isPastDate(date)) {
+        alert("Appointment date cannot be in the past. Please choose today or a future date.");
+        return;
+      }
     }
 
     if (time !== "" && !TIME_24_REGEX.test(time)) {
-      alert("Please enter a valid time.");
+      alert("Appointment time must be between 9:00 AM and 9:00 PM (09:00 - 21:00) only.");
       return;
     }
 
@@ -624,7 +712,7 @@ function setupAdminPanel() {
 
     if (phone !== "") {
       if (!PHONE_REGEX.test(phone)) {
-        alert("Phone number must be 11 digits starting with 09.");
+        alert("Phone number must be 11 digits starting with 09 and contain numbers only.");
         return;
       }
       updated.CUS_PHONE = phone;
@@ -853,6 +941,7 @@ function setupMobileMenu() {
    ============================================================================ */
 
 window.addEventListener("load", () => {
+  setupInputRestrictions();
   setupReservationForm();
   setupStaffLogin();
   setupAdminPanel();
