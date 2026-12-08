@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulido's Barber | Contact</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- Header -->
+   <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo">
+        <strong class="brand-logo__title">Pulido's Barber</strong>
+        <span class="brand-logo__sub">CUTS AND SHAVES</span>
+      </a>
+      <button type="button" id="menuToggleBtn" class="menu-toggle">☰ Menu</button>
+      <nav class="primary-nav">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="contact.html" class="active">Contact</a></li>
+        </ul>
+      </nav>
+
+      <a href="contact.html#reservationForm" class="btn btn-header">
+        <span>Book an appointment</span>
+        <span>↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="booking-section" class="container booking-main">
+    <div class="booking-grid">
+
+      <section>
+        <div>
+          <h1 class="page-title">Let's make a plan.</h1>
+          <p class="lead-text">
+            Request an appointment or send us a note. We'll reply within one business day to confirm availability.
+          </p>
+          <p class="required-note">
+            Fields marked <span class="req-star">*</span> are required.
+          </p>
+        </div>
+
+        <!-- Form -->
+        <form id="reservationForm" action="mailto:pulidosbarber@gmail.com" method="get" class="reservation-form">
+          <!-- Row 1: Name & Age -->
+          <div class="form-row-2">
+            <div>
+              <label for="fullname" class="form-label">Full name <span class="req-star">*</span></label>
+              <input
+                type="text"
+                id="fullname"
+                name="fullname"
+                placeholder="Your full name"
+                required
+                class="form-control"
+              />
+            </div>
+
+            <div>
+              <label for="age" class="form-label">Age <span class="req-star">*</span></label>
+              <input
+                type="number"
+                id="age"
+                name="age"
+                placeholder="Your age"
+                required
+                class="form-control"
+              />
+            </div>
+          </div>
+
+          <!-- Row 2: Phone Number & Help -->
+          <div class="form-row-2">
+            <div>
+              <label for="phonenumber" class="form-label">Phone number <span class="req-star">*</span></label>
+              <input
+                type="tel"
+                id="phonenumber"
+                name="phonenumber"
+                placeholder="09xx xxx xxxx"
+                required
+                class="form-control"
+              />
+            </div>
+
+            <div>
+              <label for="help" class="form-label">What can we help with? <span class="req-star">*</span></label>
+              <div class="select-wrap">
+                <select id="help" name="service" required class="form-control">
+                  <option value="service">Service</option>
+                  <option value="inquiry">Inquiry</option>
+                </select>
+                <svg class="select-chevron" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: Date & Time -->
+          <div class="form-row-2">
+            <div>
+              <label for="date" class="form-label">Preferred date</label>
+              <input
+                type="date"
+                id="date"
+                name="date"
+                class="form-control"
+              />
+            </div>
+
+            <div>
+              <label for="time" class="form-label">Preferred time</label>
+              <div class="select-wrap">
+                <select id="time" name="time" class="form-control">
+                  <option value="9am">9 AM</option>
+                  <option value="10am">10 AM</option>
+                  <option value="11am">11 AM</option>
+                  <option value="12pm">12 PM</option>
+                  <option value="1pm">1 PM</option>
+                  <option value="2pm">2 PM</option>
+                  <option value="3pm">3 PM</option>
+                  <option value="4pm">4 PM</option>
+                  <option value="5pm">5 PM</option>
+                  <option value="6pm">6 PM</option>
+                  <option value="7pm">7 PM</option>
+                  <option value="8pm">8 PM</option>
+                  <option value="9pm">9 PM</option>
+                  <option value="10pm">10 PM</option>
+                </select>
+                <svg class="select-chevron" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 4: Barber -->
+          <div class="form-row-2">
+            <div>
+              <label for="barber" class="form-label">Preferred Barber</label>
+              <div class="select-wrap">
+                <select id="barber" name="barber" class="form-control">
+                  <option value="barber1">Juan Carlos Banaobra</option>
+                  <option value="barber2">Israel Guialal</option>
+                  <option value="barber3">Lestat Jebulan</option>
+                  <option value="barber4">Abraham Policarpio</option>
+                </select>
+                <svg class="select-chevron" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Disclaimers -->
+          <div class="form-disclaimers">
+            <p>Appointment requests are subject to confirmation.</p>
+            <p>
+              By sending this form, you agree to our Privacy Policy. Your details are only used to respond to your inquiry.
+            </p>
+          </div>
+
+          <!-- Submit Action -->
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              <span>Send request</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="shop-aside">
+        <h2 class="shop-aside__title">Come on in.</h2>
+
+        <div class="shop-aside__block">
+          <h3 class="eyebrow">THE SHOP</h3>
+          <div class="shop-aside__body">
+            <p>Branch 1: 1230 Loyola St., Padre Noval St., Sampaloc, Manila, Philippines, 1008</p>
+            <p>Branch 2: 1164 Dos Castillas cor Dapitan St., Sampaloc, Manila, Philippines</p>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=1230+Loyola+St+Padre+Noval+Sampaloc+Manila" target="_blank" rel="noopener noreferrer" class="text-link" style="margin-top: 0.75rem;">
+            <span>Get directions</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="shop-aside__block--divided">
+          <h3 class="eyebrow">GET IN TOUCH</h3>
+          <div class="shop-aside__body">
+            <p>
+              <a href="tel:09958120038" style="text-decoration: underline; text-underline-offset: 4px;">
+                0995 812 0038
+              </a>
+            </p>
+            <p>
+              <a href="mailto:pulidosbarber@gmail.com">
+                pulidosbarber@gmail.com
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <div class="shop-aside__block--divided">
+          <h3 class="eyebrow">OPENING HOURS</h3>
+          <div class="shop-aside__hours">
+            <span>Monday-Sunday</span>
+            <span style="color: var(--color-muted);">9AM - 10PM</span>
+          </div>
+
+          <div class="shop-aside__socials">
+            <a href="https://www.tiktok.com/@pulidosbarber" target="_blank" rel="noopener noreferrer" class="text-link">TikTok ↗</a>
+            <a href="https://www.facebook.com/profile.php?id=100087430686616" target="_blank" rel="noopener noreferrer" class="text-link">Facebook ↗</a>
+          </div>  
+        </div>
+
+        <p class="shop-aside__note">
+          Step-free entry. All-gender space. Need an accommodation? Call or email before your visit-we're here to help.
+        </p>
+      </aside>
+
+    </div>
+  </main>
+
+  <section id="good-to-know" class="section-stone">
+    <div class="container">
+      <h2 class="section-title">Good to know before you go.</h2>
+
+      <div class="faq-grid">
+        <article class="faq-item">
+          <h3>Do you take walk-ins?</h3>
+          <p>We do when a chair is free. Booking ahead is the best way to secure your preferred time.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Need to change your booking?</h3>
+          <p>Call or email at least 24 hours before your appointment to cancel or reschedule</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Not sure what to book?</h3>
+          <p>Choose a general inquiry and tell us about your hair. We'll help you find the right service.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="container">
+      <p class="eyebrow">FIND YOUR WAY TO PULIDOS BARBER</p>
+      <h2 class="cta-band__headline">Your chair is waiting.</h2>
+      <p class="lead-text">
+        A question, a new look, or your next appointment. We're happy to help.
+      </p>
+    </div>
+  </section>
+
+<!-- Footer -->
+  <footer id="footer" class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <strong class="footer-brand">Pulido's Barber</strong>
+          <p class="footer-tagline">Good cuts. Better company.</p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">COME ON IN</h4>
+          <div class="footer-locations">
+            <p>Branch 1: 1230 Loyola St., Padre Noval St., Sampaloc, Manila, Philippines, 1008</p>
+            <p>Branch 2: 1164 Dos Castillas cor Dapitan st. Sampaloc, Manila, Philippines</p>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Contact Us</h4>
+          <div class="footer-contact">
+            <p>
+              <a href="tel:09958120038" class="strong-link" style="text-decoration: underline; text-underline-offset: 4px;">
+                0995 812 0038
+              </a>
+            </p>
+            <p>
+              <a href="mailto:pulidosbarber@gmail.com" class="strong-link">
+                pulidosbarber@gmail.com
+              </a>
+            </p>
+            <ul class="footer-socials">
+              <li><a href="https://www.tiktok.com/@pulidosbarber" target="_blank" rel="noopener noreferrer">TikTok ↗</a></li>
+              <li><a href="https://www.facebook.com/profile.php?id=100087430686616" target="_blank" rel="noopener noreferrer">Facebook ↗</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 Pulido's Barber. All rights reserved. • <a href="#footer">Privacy</a> • <a href="#footer">Accessibility</a></p>
+        <button type="button" id="staffLoginBtn" class="staff-login-trigger"> Staff Login </button>
+      </div>
+    </div>
+  </footer>
+
+<!-- Staff Login -->
+   <dialog id="staff-login-modal">
+    <div>
+      <div>
+        <h2>Staff Login</h2>
+        <p>Pulido's Barber Admin &amp; Database Portal</p>
+      </div>
+      <button type="button" id="closeLoginModalBtn" aria-label="Close">x</button>
+    </div>
+
+    <form id="staffLoginForm" method="POST">
+      <div>
+        <label for="staff-username">Username</label>
+        <input type="text" id="staff-username" name="username" placeholder="Enter username" required>
+      </div>
+
+      <div>
+        <label for="staff-password">Password</label>
+        <input type="password" id="staff-password" name="password" placeholder="Enter password" required>
+      </div>
+
+      <div>
+        <button type="button" id="cancelLoginModalBtn">Cancel</button>
+        <button type="submit">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+
+<!-- Admin Panel -->
+  <dialog id="admin-panel-modal">
+    <header>
+      <div>
+        <h1>Pulido's Barber — Admin Panel</h1>
+        <p>Signed in as <strong id="admin-username-display">barber</strong></p>
+      </div>
+      <div>
+        <a href="index.html" id="adminLogoutBtn">Logout</a>
+      </div>
+    </header>
+
+    <nav aria-label="Database Tables">
+      <ul>
+        <li><a href="#tab-appointment" class="active">APPOINTMENT (<span id="count-appointment">0</span>)</a></li>
+        <li><a href="#tab-customer">CUSTOMER (<span id="count-customer">0</span>)</a></li>
+        <li><a href="#tab-barber">BARBER (<span id="count-barber">0</span>)</a></li>
+        <li><a href="#tab-service">SERVICE (<span id="count-service">0</span>)</a></li>
+      </ul>
+    </nav>
+
+<!-- Appointment Tab -->
+    <main>
+      <section id="tab-appointment">
+        <table>
+          <thead>
+            <tr>
+              <th>APT_ID</th>
+              <th>APT_DATE</th>
+              <th>APT_TIME</th>
+              <th>CUSTOMER (CUS_ID)</th>
+              <th>BARBER (BRB_ID)</th>
+              <th>SERVICE (SRV_ID)</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="appointment-table-body"></tbody>
+        </table>
+
+<!-- Update Appointment -->
+        <div>
+          <article>
+            <h3>UPDATE APPOINTMENT</h3>
+            <p>Click "Select ID" above or type any ID</p>
+            <form id="updateAppointmentForm" method="POST">
+              <div>
+                <label for="update-apt-id">Appointment ID</label>
+                <input type="text" id="update-apt-id" name="APT_ID" placeholder="E.G., AP001" required>
+              </div>
+              <div>
+                <label for="update-apt-cus-id">Customer ID (CUS_ID)</label>
+                <input type="text" id="update-apt-cus-id" name="CUS_ID" placeholder="e.g., CU001">
+              </div>
+              <div>
+                <label for="update-apt-brb-id">Barber ID (BRB_ID)</label>
+                <input type="text" id="update-apt-brb-id" name="BRB_ID" placeholder="e.g., BR001">
+              </div>
+              <div>
+                <label for="update-apt-srv-id">Service ID (SRV_ID)</label>
+                <input type="text" id="update-apt-srv-id" name="SRV_ID" placeholder="e.g., SR001">
+              </div>
+              <div>
+                <label for="update-apt-date">Date</label>
+                <input type="date" id="update-apt-date" name="APT_DATE">
+              </div>
+              <div>
+                <label for="update-apt-time">Time</label>
+                <input type="time" id="update-apt-time" name="APT_TIME">
+              </div>
+              <button type="submit">Apply</button>
+            </form>
+          </article>
+
+<!-- Delete Appointment -->
+          <article>
+            <h3>DELETE APPOINTMENT</h3>
+            <p>Deletes an appointment by APT_ID</p>
+            <form id="deleteAppointmentForm" method="POST">
+              <div>
+                <label for="delete-apt-id">Appointment ID</label>
+                <input type="text" id="delete-apt-id" name="APT_ID" placeholder="E.G., AP001" required>
+              </div>
+              <button type="submit">Apply</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+<!-- Customer Tab -->
+      <section id="tab-customer" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>CUS_ID</th>
+              <th>CUS_NAME</th>
+              <th>CUS_AGE</th>
+              <th>CUS_PHONE</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="customer-table-body"></tbody>
+        </table>
+
+<!-- Update Customer -->
+          <div>
+            <article>
+              <h3>UPDATE CUSTOMER</h3>
+              <p>Click "Select ID" above or type any ID</p>
+            <form id="updateCustomerForm" method="POST">
+              <div>
+                <label for="update-cus-id">Customer ID</label>
+                <input type="text" id="update-cus-id" name="CUS_ID" placeholder="E.G., CU001" required>
+              </div>
+              <div>
+                <label for="update-cus-name">Full Name</label>
+                <input type="text" id="update-cus-name" name="CUS_NAME" placeholder="Letters only">
+              </div>
+              <div>
+                <label for="update-cus-age">Age</label>
+                <input type="number" id="update-cus-age" name="CUS_AGE" min="1" placeholder="e.g., 20">
+              </div>
+              <div>
+                <label for="update-cus-phone">Phone Number</label>
+                <input type="tel" id="update-cus-phone" name="CUS_PHONE" placeholder="e.g., 09XXXXXXXXX">
+              </div>
+              <button type="submit">Apply</button>
+            </form>
+          </article>
+
+<!-- Delete Customer -->
+          <article>
+            <h3>DELETE CUSTOMER</h3>
+            <p>Deletes a customer by CUS_ID</p>
+            <form id="deleteCustomerForm" method="POST">
+              <div>
+                <label for="delete-cus-id">Customer ID</label>
+                <input type="text" id="delete-cus-id" name="CUS_ID" placeholder="E.G., CU001" required>
+              </div>
+              <button type="submit">Apply</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+<!-- Barber Tab -->
+      <section id="tab-barber" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>BRB_ID</th>
+              <th>BRB_NAME</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="barber-table-body"></tbody>
+        </table>
+
+<!-- Add Barber -->
+        <div>
+          <article>
+            <h3>ADD NEW BARBER</h3>
+            <p>Auto-generates next BR### ID. Letters &amp; spaces only.</p>
+            <form id="addBarberForm" method="POST">
+              <div>
+                <label for="add-brb-name">Barber Full Name</label>
+                <input type="text" id="add-brb-name" name="BRB_NAME" placeholder="e.g., Marco Santos" required>
+              </div>
+              <button type="submit">Add</button>
+            </form>
+          </article>
+
+<!-- Update Barber -->
+            <article>
+              <h3>UPDATE BARBER</h3>
+              <p>Click "Select ID" above or type any ID</p>
+            <form id="updateBarberForm" method="POST">
+              <div>
+                <label for="update-brb-id">Barber ID</label>
+                <input type="text" id="update-brb-id" name="BRB_ID" placeholder="E.G., BR001" required>
+              </div>
+              <div>
+                <label for="update-brb-name">Barber Name</label>
+                <input type="text" id="update-brb-name" name="BRB_NAME" placeholder="Letters only" required>
+              </div>
+              <button type="submit">Apply</button>
+            </form>
+          </article>
+
+<!-- Delete Barber -->
+            <article>
+              <h3>DELETE BARBER</h3>
+              <p>Deletes a barber by BRB_ID</p>
+              <form id="deleteBarberForm" method="POST">
+                <div>
+                  <label for="delete-brb-id">Barber ID</label>
+                <input type="text" id="delete-brb-id" name="BRB_ID" placeholder="E.G., BR001" required>
+              </div>
+              <button type="submit">Apply</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+<!-- Service Tab -->
+      <section id="tab-service" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>SRV_ID</th>
+              <th>SRV_TYPE (ENUM)</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="service-table-body"></tbody>
+        </table>
+
+<!-- Add Service -->
+        <div>
+          <article>
+            <h3>ADD NEW SERVICE</h3>
+            <p>Auto-generates next SR### ID.</p>
+            <form id="addServiceForm" method="POST">
+              <div>
+                <label for="add-srv-type">Service Type</label>
+                <select id="add-srv-type" name="SRV_TYPE" required>
+                  <option value="" disabled selected>Select service type</option>
+                  <option value="Haircut">Haircut</option>
+                  <option value="Shave">Shave</option>
+                  <option value="Hair dye">Hair dye</option>
+                </select>
+              </div>
+              <button type="submit">Add</button>
+            </form>
+          </article>
+
+<!-- Delete Service -->
+            <article>
+              <h3>DELETE SERVICE</h3>
+              <p>Deletes a service by SRV_ID</p>
+            <form id="deleteServiceForm" method="POST">
+              <div>
+                <label for="delete-srv-id">Service ID</label>
+                <input type="text" id="delete-srv-id" name="SRV_ID" placeholder="E.G., SR001" required>
+              </div>
+              <button type="submit">Apply</button>
+            </form>
+          </article>
+        </div>
+      </section>
+    </main>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
