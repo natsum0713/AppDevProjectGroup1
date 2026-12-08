@@ -78,10 +78,19 @@ function isValidCalendarDate(dateStr) {
 
 // Returns true if the given YYYY-MM-DD date is strictly before today
 function isPastDate(dateStr) {
-  return dateStr < getTodayDateString();
+  if (!isValidCalendarDate(dateStr)) {
+    return true;
+  }
+
+  const [year, month, day] = dateStr.split("-").map(Number);
+  const selected = new Date(year, month - 1, day);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  return selected < today;
 }
 
-// Applies real-time input restrictions and dynamic min date constraints
+// Applies real-time input restrictions and dynamic min/max constraints
 function setupInputRestrictions() {
   // Enforce letters and spaces only on all name inputs
   const nameFieldIds = [
@@ -110,21 +119,54 @@ function setupInputRestrictions() {
     }
   });
 
-  // Disable past dates in date pickers dynamically
+  // Enforce whole numbers only (1 - 120) on age inputs
+  const ageFieldIds = ["age", "update-cus-age"];
+  ageFieldIds.forEach((id) => {
+    const input = document.getElementById(id);
+    if (!input) return;
+
+    input.addEventListener("keydown", (event) => {
+      if (["e", "E", "+", "-", "."].includes(event.key)) {
+        event.preventDefault();
+      }
+    });
+
+    input.addEventListener("input", () => {
+      let cleaned = input.value.replace(/\D/g, "").replace(/^0+/, "");
+      if (cleaned !== "" && parseInt(cleaned, 10) > 120) {
+        cleaned = "120";
+      }
+      input.value = cleaned;
+    });
+  });
+
+  // Disable past dates in date pickers dynamically and reject manually typed past dates
   const today = getTodayDateString();
   const dateFieldIds = ["date", "update-apt-date"];
   dateFieldIds.forEach((id) => {
     const input = document.getElementById(id);
-    if (input) {
-      input.min = today;
-    }
+    if (!input) return;
+
+    input.min = today;
+    input.addEventListener("change", () => {
+      if (input.validity.badInput || (input.value && (!isValidCalendarDate(input.value) || isPastDate(input.value)))) {
+        alert("Date cannot be in the past. Please choose today or a future date.");
+        input.value = "";
+      }
+    });
   });
 
-  // Restrict time picker to 09:00 - 21:00 (9 AM - 9 PM)
+  // Restrict time picker to 09:00 - 21:00 (9 AM - 9 PM) even if typed manually
   const updateAptTime = document.getElementById("update-apt-time");
   if (updateAptTime) {
     updateAptTime.min = "09:00";
     updateAptTime.max = "21:00";
+    updateAptTime.addEventListener("change", () => {
+      if (updateAptTime.validity.badInput || (updateAptTime.value && !TIME_24_REGEX.test(updateAptTime.value))) {
+        alert("Time must be between 9:00 AM and 9:00 PM (09:00 - 21:00) only.");
+        updateAptTime.value = "";
+      }
+    });
   }
 }
 
@@ -237,7 +279,8 @@ function setupReservationForm() {
     const ageText = document.getElementById("age").value.trim();
     const phone = document.getElementById("phonenumber").value.trim();
     const helpSelect = document.getElementById("help");
-    const dateValue = document.getElementById("date").value.trim();
+    const dateInput = document.getElementById("date");
+    const dateValue = dateInput.value.trim();
     const timeSelect = document.getElementById("time");
     const barberSelect = document.getElementById("barber");
 
@@ -259,16 +302,24 @@ function setupReservationForm() {
       return;
     }
 
-    // Validate preferred date (valid YYYY-MM-DD numeric date and not in the past)
-    if (dateValue !== "") {
-      if (!isValidCalendarDate(dateValue)) {
-        alert("Please enter a valid date in YYYY-MM-DD format.");
-        return;
-      }
-      if (isPastDate(dateValue)) {
-        alert("Preferred date cannot be in the past. Please choose today or a future date.");
-        return;
-      }
+    // Validate preferred date (required, valid YYYY-MM-DD numeric date, and not in the past)
+    if (dateInput.validity.badInput || dateValue === "") {
+      alert("Please select a valid preferred date.");
+      dateInput.focus();
+      return;
+    }
+
+    if (!isValidCalendarDate(dateValue)) {
+      alert("Please enter a valid date in YYYY-MM-DD format.");
+      dateInput.focus();
+      return;
+    }
+
+    if (isPastDate(dateValue)) {
+      alert("Preferred date cannot be in the past. Please choose today or a future date.");
+      dateInput.value = "";
+      dateInput.focus();
+      return;
     }
 
     // Validate preferred time (9 AM - 9 PM only)
@@ -278,7 +329,7 @@ function setupReservationForm() {
       return;
     }
 
-    const dateText = dateValue === "" ? "TBD" : dateValue;
+    const dateText = dateValue;
     const serviceText = getSelectedText(helpSelect);
     const barberText = getSelectedText(barberSelect);
 
@@ -563,8 +614,10 @@ function setupAdminPanel() {
     const cusId = document.getElementById("update-apt-cus-id").value.trim().toUpperCase();
     const brbId = document.getElementById("update-apt-brb-id").value.trim();
     const srvId = document.getElementById("update-apt-srv-id").value.trim();
-    const date = document.getElementById("update-apt-date").value.trim();
-    const time = document.getElementById("update-apt-time").value.trim();
+    const dateInput = document.getElementById("update-apt-date");
+    const timeInput = document.getElementById("update-apt-time");
+    const date = dateInput.value.trim();
+    const time = timeInput.value.trim();
 
     if (!APT_ID_REGEX.test(id)) {
       alert("Invalid Appointment ID format. Use format like AP001.");
@@ -586,19 +639,29 @@ function setupAdminPanel() {
       return;
     }
 
+    if (dateInput.validity.badInput) {
+      alert("Please enter a valid appointment date.");
+      dateInput.focus();
+      return;
+    }
+
     if (date !== "") {
       if (!isValidCalendarDate(date)) {
         alert("Please enter a valid date in YYYY-MM-DD format.");
+        dateInput.focus();
         return;
       }
       if (isPastDate(date)) {
         alert("Appointment date cannot be in the past. Please choose today or a future date.");
+        dateInput.value = "";
+        dateInput.focus();
         return;
       }
     }
 
-    if (time !== "" && !TIME_24_REGEX.test(time)) {
+    if (timeInput.validity.badInput || (time !== "" && !TIME_24_REGEX.test(time))) {
       alert("Appointment time must be between 9:00 AM and 9:00 PM (09:00 - 21:00) only.");
+      timeInput.focus();
       return;
     }
 
@@ -940,7 +1003,7 @@ function setupMobileMenu() {
    9. INITIALIZE APPLICATION ON PAGE LOAD
    ============================================================================ */
 
-window.addEventListener("load", () => {
+document.addEventListener("DOMContentLoaded", () => {
   setupInputRestrictions();
   setupReservationForm();
   setupStaffLogin();
