@@ -1,4 +1,18 @@
-// --- Staff Login Credentials ---
+/* ============================================================================
+   Pulido's Barber — Main Client-Side Script (100% Vanilla JavaScript)
+   Handles:
+   1. Staff login authentication & modal controls
+   2. Regex-based input validation for customer booking & admin forms
+   3. Temporary in-memory data storage (ready to connect to Node.js later)
+   4. Admin panel table rendering, tab switching, and CRUD operations
+   5. Mobile navigation menu toggle
+   ============================================================================ */
+
+/* ============================================================================
+   1. CONFIGURATION & TEMPORARY IN-MEMORY DATA
+   ============================================================================ */
+
+// Staff login credentials and credential-checking method
 const staffAccount = {
   username: "barber",
   password: "pulidos",
@@ -7,7 +21,7 @@ const staffAccount = {
   }
 };
 
-// --- Temporary In-Memory Data (Replace with Node.js backend calls later) ---
+// Temporary in-memory tables (replace with Node.js backend API calls later)
 const database = {
   appointments: [],
   customers: [],
@@ -15,144 +29,133 @@ const database = {
   services: []
 };
 
-// --- Simple String & Validation Helpers ---
-function trimText(text) {
-  let start = 0;
-  let end = text.length;
+/* ============================================================================
+   2. REGULAR EXPRESSIONS (REGEX) FOR VALIDATION
+   ============================================================================ */
 
-  while (start < end && text.charAt(start) === " ") {
-    start++;
-  }
-  while (end > start && text.charAt(end - 1) === " ") {
-    end--;
-  }
-  return text.substring(start, end);
-}
+// Matches letters and single/multiple spaces only (no numbers or symbols)
+const NAME_REGEX = /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/;
 
-function toUpperText(text) {
-  const lower = "abcdefghijklmnopqrstuvwxyz";
-  const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  let result = "";
+// Matches Philippine 11-digit mobile numbers starting with "09"
+const PHONE_REGEX = /^09\d{9}$/;
 
-  for (let i = 0; i < text.length; i++) {
-    let ch = text.charAt(i);
-    let pos = lower.indexOf(ch);
-    if (pos != -1) {
-      result += upper.charAt(pos);
-    } else {
-      result += ch;
-    }
-  }
-  return result;
-}
+// Matches whole numbers from 1 to 120 for customer age
+const AGE_REGEX = /^(?:[1-9]\d?|1[01]\d|120)$/;
 
-function isLettersOnly(text) {
-  if (text.length === 0) {
-    return false;
-  }
-  const allowed = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ ";
-  for (let i = 0; i < text.length; i++) {
-    if (allowed.indexOf(text.charAt(i)) === -1) {
-      return false;
-    }
-  }
-  return true;
-}
+// Matches database ID formats (e.g., AP001, CU001, BR001, SR001)
+const APT_ID_REGEX = /^AP\d{3,}$/;
+const CUS_ID_REGEX = /^CU\d{3,}$/;
+const BRB_ID_REGEX = /^BR\d{3,}$/;
+const SRV_ID_REGEX = /^SR\d{3,}$/;
 
-function isDigitsOnly(text) {
-  if (text.length === 0) {
-    return false;
-  }
-  const digits = "0123456789";
-  for (let i = 0; i < text.length; i++) {
-    if (digits.indexOf(text.charAt(i)) === -1) {
-      return false;
-    }
-  }
-  return true;
-}
+// Matches HTML <input type="date"> format (YYYY-MM-DD)
+const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
-function isValidPhone(phone) {
-  return (
-    phone.length === 11 &&
-    phone.charAt(0) === "0" &&
-    phone.charAt(1) === "9" &&
-    isDigitsOnly(phone)
-  );
-}
+// Matches 24-hour <input type="time"> format (HH:MM)
+const TIME_24_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
-function isValidAge(ageText) {
-  return isDigitsOnly(ageText) && parseInt(ageText) >= 1;
-}
+// Matches 12-hour display times such as "9 AM", "10:30 AM", or "2 PM"
+const TIME_12_REGEX = /^(1[0-2]|[1-9])(?::([0-5]\d))?\s*(AM|PM)$/i;
 
+/* ============================================================================
+   3. HELPER FUNCTIONS (ID GENERATION, TIME FORMATTING, & MODALS)
+   ============================================================================ */
+
+// Generates the next sequential ID (e.g., AP001, CU002, BR003, SR004)
 function makeId(list, key, prefix) {
   let highest = 0;
+
   for (let i = 0; i < list.length; i++) {
-    let idStr = list[i][key];
-    let num = parseInt(idStr.substring(2, idStr.length));
-    if (num > highest) {
-      highest = num;
+    const idValue = list[i][key];
+    const numberMatch = idValue.match(/\d+$/);
+    if (numberMatch) {
+      const num = parseInt(numberMatch[0], 10);
+      if (num > highest) {
+        highest = num;
+      }
     }
   }
 
-  let nextNum = highest + 1;
-  if (nextNum < 10) {
-    return prefix + "00" + nextNum;
-  } else if (nextNum < 100) {
-    return prefix + "0" + nextNum;
-  } else {
-    return prefix + nextNum;
-  }
+  return prefix + String(highest + 1).padStart(3, "0");
 }
 
+// Returns the visible label text of the currently selected <option> in a <select>
 function getSelectedText(selectElement) {
-  const options = selectElement.children;
-  for (let option of options) {
-    if (option.value === selectElement.value) {
-      return option.textContent;
-    }
-  }
-  return selectElement.value;
+  const selectedOption = selectElement.options[selectElement.selectedIndex];
+  return selectedOption ? selectedOption.textContent.trim() : selectElement.value;
 }
 
+// Converts stored time ("9 AM", "9:30 AM", or "14:00") into "HH:MM" for <input type="time">
 function convertToTimeInput(timeText) {
-  switch (timeText) {
-    case "9 AM": return "09:00";
-    case "10 AM": return "10:00";
-    case "11 AM": return "11:00";
-    case "12 PM": return "12:00";
-    case "1 PM": return "13:00";
-    case "2 PM": return "14:00";
-    case "3 PM": return "15:00";
-    case "4 PM": return "16:00";
-    case "5 PM": return "17:00";
-    case "6 PM": return "18:00";
-    case "7 PM": return "19:00";
-    case "8 PM": return "20:00";
-    case "9 PM": return "21:00";
-    case "10 PM": return "22:00";
-    default: return timeText;
+  if (TIME_24_REGEX.test(timeText)) {
+    return timeText;
+  }
+
+  const match = timeText.match(TIME_12_REGEX);
+  if (!match) {
+    return "";
+  }
+
+  let hours = parseInt(match[1], 10);
+  const minutes = match[2] ? match[2] : "00";
+  const period = match[3].toUpperCase();
+
+  if (period === "PM" && hours !== 12) {
+    hours += 12;
+  } else if (period === "AM" && hours === 12) {
+    hours = 0;
+  }
+
+  return String(hours).padStart(2, "0") + ":" + minutes;
+}
+
+// Converts 24-hour time ("14:30") into readable 12-hour display time ("2:30 PM" or "2 PM")
+function formatDisplayTime(time24) {
+  const match = time24.match(TIME_24_REGEX);
+  if (!match) {
+    return time24;
+  }
+
+  let hours = parseInt(match[1], 10);
+  const minutes = match[2];
+  const period = hours >= 12 ? "PM" : "AM";
+
+  hours = hours % 12;
+  if (hours === 0) {
+    hours = 12;
+  }
+
+  return minutes === "00"
+    ? hours + " " + period
+    : hours + ":" + minutes + " " + period;
+}
+
+// Creates a table cell (<td>) safely using textContent to prevent HTML injection
+function createCell(text) {
+  const td = document.createElement("td");
+  td.textContent = text;
+  return td;
+}
+
+// Opens a <dialog> element using the native browser modal API
+function openModal(modal) {
+  if (!modal.open) {
+    modal.showModal();
   }
 }
 
-// --- Modal Open & Close Helpers ---
-function openModal(modal) {
-  modal.setAttribute("open", "");
-  modal.style.position = "fixed";
-  modal.style.top = "50%";
-  modal.style.left = "50%";
-  modal.style.transform = "translate(-50%, -50%)";
-  modal.style.margin = "0";
-  modal.style.zIndex = "100";
-  modal.style.boxShadow =
-    "0 0 0 100vmax rgba(28, 35, 26, 0.75), 0 24px 48px rgba(0, 0, 0, 0.35)";
-}
-
+// Closes an open <dialog> element
 function closeModal(modal) {
-  modal.removeAttribute("open");
+  if (modal.open) {
+    modal.close();
+  }
 }
 
-// --- Contact / Reservation Form ---
+/* ============================================================================
+   4. CONTACT / RESERVATION FORM HANDLING
+   ============================================================================ */
+
+// Sets up validation and submission for the customer booking form on contact.html
 function setupReservationForm() {
   const form = document.getElementById("reservationForm");
   if (!form) {
@@ -162,46 +165,51 @@ function setupReservationForm() {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    const fullName = trimText(document.getElementById("fullname").value);
-    const ageText = trimText(document.getElementById("age").value);
-    const phone = trimText(document.getElementById("phonenumber").value);
+    // Read and trim all user inputs from the booking form
+    const fullName = document.getElementById("fullname").value.trim();
+    const ageText = document.getElementById("age").value.trim();
+    const phone = document.getElementById("phonenumber").value.trim();
     const helpSelect = document.getElementById("help");
-    const dateValue = document.getElementById("date").value;
+    const dateValue = document.getElementById("date").value.trim();
     const timeSelect = document.getElementById("time");
     const barberSelect = document.getElementById("barber");
 
-    if (!isLettersOnly(fullName)) {
+    // Validate required fields using Regex
+    if (!NAME_REGEX.test(fullName)) {
       alert("Full name must contain letters and spaces only.");
       return;
     }
 
-    if (!isValidAge(ageText)) {
-      alert("Please enter a valid age.");
+    if (!AGE_REGEX.test(ageText)) {
+      alert("Please enter a valid age between 1 and 120.");
       return;
     }
 
-    if (!isValidPhone(phone)) {
+    if (!PHONE_REGEX.test(phone)) {
       alert("Phone number must be 11 digits starting with 09 (e.g., 09171234567).");
       return;
     }
 
-    let dateText = dateValue;
-    if (dateText === "") {
-      dateText = "TBD";
+    if (dateValue !== "" && !DATE_REGEX.test(dateValue)) {
+      alert("Please enter a valid preferred date.");
+      return;
     }
 
+    const dateText = dateValue === "" ? "TBD" : dateValue;
     const serviceText = getSelectedText(helpSelect);
     const timeText = getSelectedText(timeSelect);
     const barberText = getSelectedText(barberSelect);
 
+    // Save the new customer record
     const newCustomer = {
       CUS_ID: makeId(database.customers, "CUS_ID", "CU"),
       CUS_NAME: fullName,
-      CUS_AGE: parseInt(ageText),
+      CUS_AGE: parseInt(ageText, 10),
       CUS_PHONE: phone
     };
     database.customers.push(newCustomer);
 
+    // Save the linked appointment record
     const newAppointment = {
       APT_ID: makeId(database.appointments, "APT_ID", "AP"),
       APT_DATE: dateText,
@@ -212,22 +220,19 @@ function setupReservationForm() {
     };
     database.appointments.push(newAppointment);
 
+    // Refresh admin tables and reset the booking form
     renderTables();
-
-    // Clear form fields back to default
-    document.getElementById("fullname").value = "";
-    document.getElementById("age").value = "";
-    document.getElementById("phonenumber").value = "";
-    helpSelect.value = "service";
-    document.getElementById("date").value = "";
-    timeSelect.value = "9am";
-    barberSelect.value = "barber1";
+    form.reset();
 
     alert("Request sent! Your appointment reference ID is " + newAppointment.APT_ID + ".");
   });
 }
 
-// --- Staff Login Modal ---
+/* ============================================================================
+   5. STAFF LOGIN MODAL
+   ============================================================================ */
+
+// Handles opening, closing, and authenticating the Staff Login modal
 function setupStaffLogin() {
   const loginBtn = document.getElementById("staffLoginBtn");
   const loginModal = document.getElementById("staff-login-modal");
@@ -241,38 +246,42 @@ function setupStaffLogin() {
     return;
   }
 
+  // Open login modal when footer "Staff Login" button is clicked
   if (loginBtn) {
     loginBtn.addEventListener("click", () => {
-      document.getElementById("staff-username").value = "";
-      document.getElementById("staff-password").value = "";
+      loginForm.reset();
       openModal(loginModal);
     });
   }
 
+  // Close login modal via the "x" or "Cancel" buttons
   if (closeBtn) {
-    closeBtn.addEventListener("click", () => {
-      closeModal(loginModal);
-    });
+    closeBtn.addEventListener("click", () => closeModal(loginModal));
   }
 
   if (cancelBtn) {
-    cancelBtn.addEventListener("click", () => {
-      closeModal(loginModal);
-    });
+    cancelBtn.addEventListener("click", () => closeModal(loginModal));
   }
 
+  // Close login modal when clicking outside the dialog box (on the backdrop)
+  loginModal.addEventListener("click", (event) => {
+    if (event.target === loginModal) {
+      closeModal(loginModal);
+    }
+  });
+
+  // Verify staff credentials on form submission
   loginForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    const username = trimText(document.getElementById("staff-username").value);
+    const username = document.getElementById("staff-username").value.trim();
     const password = document.getElementById("staff-password").value;
 
     if (staffAccount.checkCredentials(username, password)) {
       if (adminUserDisplay) {
         adminUserDisplay.textContent = username;
       }
-      document.getElementById("staff-username").value = "";
-      document.getElementById("staff-password").value = "";
+      loginForm.reset();
       closeModal(loginModal);
 
       if (adminModal) {
@@ -285,158 +294,174 @@ function setupStaffLogin() {
   });
 }
 
-// --- Render Admin Tables ---
+/* ============================================================================
+   6. ADMIN PANEL TABLE RENDERING
+   ============================================================================ */
+
+// Renders all four database tables and updates the record count badges
 function renderTables() {
   const adminModal = document.getElementById("admin-panel-modal");
   if (!adminModal) {
     return;
   }
 
+  // Update tab counters
   document.getElementById("count-appointment").textContent = database.appointments.length;
   document.getElementById("count-customer").textContent = database.customers.length;
   document.getElementById("count-barber").textContent = database.barbers.length;
   document.getElementById("count-service").textContent = database.services.length;
 
-  // Appointments Table
+  // --- Render Appointments Table ---
   const aptBody = document.getElementById("appointment-table-body");
-  let aptHtml = "";
-  for (let i = 0; i < database.appointments.length; i++) {
-    let { APT_ID, APT_DATE, APT_TIME, CUS_ID, BRB_ID, SRV_ID } = database.appointments[i];
-    aptHtml +=
-      "<tr>" +
-        "<td>" + APT_ID + "</td>" +
-        "<td>" + APT_DATE + "</td>" +
-        "<td>" + APT_TIME + "</td>" +
-        "<td>" + CUS_ID + "</td>" +
-        "<td>" + BRB_ID + "</td>" +
-        "<td>" + SRV_ID + "</td>" +
-        '<td><button type="button" data-index="' + i + '">Select ID</button></td>' +
-      "</tr>";
-  }
-  aptBody.innerHTML = aptHtml;
+  aptBody.textContent = "";
 
-  const aptButtons = aptBody.querySelectorAll("button");
-  aptButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const index = parseInt(button.getAttribute("data-index"));
-      const { APT_ID, APT_DATE, APT_TIME, CUS_ID, BRB_ID, SRV_ID } = database.appointments[index];
+  for (let i = 0; i < database.appointments.length; i++) {
+    const { APT_ID, APT_DATE, APT_TIME, CUS_ID, BRB_ID, SRV_ID } = database.appointments[i];
+    const row = document.createElement("tr");
+
+    row.appendChild(createCell(APT_ID));
+    row.appendChild(createCell(APT_DATE));
+    row.appendChild(createCell(APT_TIME));
+    row.appendChild(createCell(CUS_ID));
+    row.appendChild(createCell(BRB_ID));
+    row.appendChild(createCell(SRV_ID));
+
+    const actionCell = document.createElement("td");
+    const selectBtn = document.createElement("button");
+    selectBtn.type = "button";
+    selectBtn.textContent = "Select ID";
+
+    // Fill the Update Appointment form when "Select ID" is clicked
+    selectBtn.addEventListener("click", () => {
       document.getElementById("update-apt-id").value = APT_ID;
       document.getElementById("update-apt-cus-id").value = CUS_ID;
       document.getElementById("update-apt-brb-id").value = BRB_ID;
       document.getElementById("update-apt-srv-id").value = SRV_ID;
-      document.getElementById("update-apt-date").value = APT_DATE;
+      document.getElementById("update-apt-date").value = DATE_REGEX.test(APT_DATE) ? APT_DATE : "";
       document.getElementById("update-apt-time").value = convertToTimeInput(APT_TIME);
     });
-  });
 
-  // Customers Table
-  const cusBody = document.getElementById("customer-table-body");
-  let cusHtml = "";
-  for (let i = 0; i < database.customers.length; i++) {
-    let { CUS_ID, CUS_NAME, CUS_AGE, CUS_PHONE } = database.customers[i];
-    cusHtml +=
-      "<tr>" +
-        "<td>" + CUS_ID + "</td>" +
-        "<td>" + CUS_NAME + "</td>" +
-        "<td>" + CUS_AGE + "</td>" +
-        "<td>" + CUS_PHONE + "</td>" +
-        '<td><button type="button" data-index="' + i + '">Select ID</button></td>' +
-      "</tr>";
+    actionCell.appendChild(selectBtn);
+    row.appendChild(actionCell);
+    aptBody.appendChild(row);
   }
-  cusBody.innerHTML = cusHtml;
 
-  const cusButtons = cusBody.querySelectorAll("button");
-  cusButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const index = parseInt(button.getAttribute("data-index"));
-      const { CUS_ID, CUS_NAME, CUS_AGE, CUS_PHONE } = database.customers[index];
+  // --- Render Customers Table ---
+  const cusBody = document.getElementById("customer-table-body");
+  cusBody.textContent = "";
+
+  for (let i = 0; i < database.customers.length; i++) {
+    const { CUS_ID, CUS_NAME, CUS_AGE, CUS_PHONE } = database.customers[i];
+    const row = document.createElement("tr");
+
+    row.appendChild(createCell(CUS_ID));
+    row.appendChild(createCell(CUS_NAME));
+    row.appendChild(createCell(String(CUS_AGE)));
+    row.appendChild(createCell(CUS_PHONE));
+
+    const actionCell = document.createElement("td");
+    const selectBtn = document.createElement("button");
+    selectBtn.type = "button";
+    selectBtn.textContent = "Select ID";
+
+    // Fill the Update Customer form when "Select ID" is clicked
+    selectBtn.addEventListener("click", () => {
       document.getElementById("update-cus-id").value = CUS_ID;
       document.getElementById("update-cus-name").value = CUS_NAME;
       document.getElementById("update-cus-age").value = CUS_AGE;
       document.getElementById("update-cus-phone").value = CUS_PHONE;
     });
-  });
 
-  // Barbers Table
-  const brbBody = document.getElementById("barber-table-body");
-  let brbHtml = "";
-  for (let i = 0; i < database.barbers.length; i++) {
-    let { BRB_ID, BRB_NAME } = database.barbers[i];
-    brbHtml +=
-      "<tr>" +
-        "<td>" + BRB_ID + "</td>" +
-        "<td>" + BRB_NAME + "</td>" +
-        '<td><button type="button" data-index="' + i + '">Select ID</button></td>' +
-      "</tr>";
+    actionCell.appendChild(selectBtn);
+    row.appendChild(actionCell);
+    cusBody.appendChild(row);
   }
-  brbBody.innerHTML = brbHtml;
 
-  const brbButtons = brbBody.querySelectorAll("button");
-  brbButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const index = parseInt(button.getAttribute("data-index"));
-      const { BRB_ID, BRB_NAME } = database.barbers[index];
+  // --- Render Barbers Table ---
+  const brbBody = document.getElementById("barber-table-body");
+  brbBody.textContent = "";
+
+  for (let i = 0; i < database.barbers.length; i++) {
+    const { BRB_ID, BRB_NAME } = database.barbers[i];
+    const row = document.createElement("tr");
+
+    row.appendChild(createCell(BRB_ID));
+    row.appendChild(createCell(BRB_NAME));
+
+    const actionCell = document.createElement("td");
+    const selectBtn = document.createElement("button");
+    selectBtn.type = "button";
+    selectBtn.textContent = "Select ID";
+
+    // Fill the Update Barber form when "Select ID" is clicked
+    selectBtn.addEventListener("click", () => {
       document.getElementById("update-brb-id").value = BRB_ID;
       document.getElementById("update-brb-name").value = BRB_NAME;
     });
-  });
 
-  // Services Table
-  const srvBody = document.getElementById("service-table-body");
-  let srvHtml = "";
-  for (let i = 0; i < database.services.length; i++) {
-    let { SRV_ID, SRV_TYPE } = database.services[i];
-    srvHtml +=
-      "<tr>" +
-        "<td>" + SRV_ID + "</td>" +
-        "<td>" + SRV_TYPE + "</td>" +
-        '<td><button type="button" data-index="' + i + '">Select ID</button></td>' +
-      "</tr>";
+    actionCell.appendChild(selectBtn);
+    row.appendChild(actionCell);
+    brbBody.appendChild(row);
   }
-  srvBody.innerHTML = srvHtml;
 
-  const srvButtons = srvBody.querySelectorAll("button");
-  srvButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const index = parseInt(button.getAttribute("data-index"));
-      const { SRV_ID } = database.services[index];
+  // --- Render Services Table ---
+  const srvBody = document.getElementById("service-table-body");
+  srvBody.textContent = "";
+
+  for (let i = 0; i < database.services.length; i++) {
+    const { SRV_ID, SRV_TYPE } = database.services[i];
+    const row = document.createElement("tr");
+
+    row.appendChild(createCell(SRV_ID));
+    row.appendChild(createCell(SRV_TYPE));
+
+    const actionCell = document.createElement("td");
+    const selectBtn = document.createElement("button");
+    selectBtn.type = "button";
+    selectBtn.textContent = "Select ID";
+
+    // Fill the Delete Service input when "Select ID" is clicked
+    selectBtn.addEventListener("click", () => {
       document.getElementById("delete-srv-id").value = SRV_ID;
     });
-  });
+
+    actionCell.appendChild(selectBtn);
+    row.appendChild(actionCell);
+    srvBody.appendChild(row);
+  }
 }
 
-// --- Admin Panel Tabs & CRUD ---
+/* ============================================================================
+   7. ADMIN PANEL TABS & CRUD OPERATIONS
+   ============================================================================ */
+
+// Sets up tab navigation, logout behavior, and all Add/Update/Delete forms
 function setupAdminPanel() {
   const adminModal = document.getElementById("admin-panel-modal");
   if (!adminModal) {
     return;
   }
-  // Tab Switching
+
+  // --- Tab Switching ---
   const tabLinks = adminModal.querySelectorAll('nav a[href^="#tab-"]');
   const tabSections = adminModal.querySelectorAll('main > section[id^="tab-"]');
 
   tabLinks.forEach((link) => {
     link.addEventListener("click", (event) => {
       event.preventDefault();
-      const href = link.getAttribute("href");
-      const targetId = href.substring(1, href.length);
+      const targetId = link.getAttribute("href").substring(1);
 
-      for (let tabLink of tabLinks) {
-        tabLink.removeAttribute("class");
-      }
-      link.setAttribute("class", "active");
+      tabLinks.forEach((tabLink) => tabLink.classList.remove("active"));
+      link.classList.add("active");
 
-      for (let section of tabSections) {
-        if (section.getAttribute("id") === targetId) {
-          section.removeAttribute("hidden");
-        } else {
-          section.setAttribute("hidden", "");
-        }
-      }
+      tabSections.forEach((section) => {
+        section.hidden = section.id !== targetId;
+      });
     });
   });
 
-  // Logout Button
+  // --- Logout Button ---
+  // Closes the modal on main pages; allows navigating to index.html on staff.html
   const logoutBtn = document.getElementById("adminLogoutBtn");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", (event) => {
@@ -447,25 +472,58 @@ function setupAdminPanel() {
     });
   }
 
-  // Update Appointment
-  document.getElementById("updateAppointmentForm").addEventListener("submit", (event) => {
+  // --- Update Appointment ---
+  const updateAptForm = document.getElementById("updateAppointmentForm");
+  updateAptForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const id = toUpperText(trimText(document.getElementById("update-apt-id").value));
-    const cusId = trimText(document.getElementById("update-apt-cus-id").value);
-    const brbId = trimText(document.getElementById("update-apt-brb-id").value);
-    const srvId = trimText(document.getElementById("update-apt-srv-id").value);
-    const date = document.getElementById("update-apt-date").value;
-    const time = document.getElementById("update-apt-time").value;
+
+    const id = document.getElementById("update-apt-id").value.trim().toUpperCase();
+    const cusId = document.getElementById("update-apt-cus-id").value.trim().toUpperCase();
+    const brbId = document.getElementById("update-apt-brb-id").value.trim();
+    const srvId = document.getElementById("update-apt-srv-id").value.trim();
+    const date = document.getElementById("update-apt-date").value.trim();
+    const time = document.getElementById("update-apt-time").value.trim();
+
+    if (!APT_ID_REGEX.test(id)) {
+      alert("Invalid Appointment ID format. Use format like AP001.");
+      return;
+    }
+
+    if (cusId !== "" && !CUS_ID_REGEX.test(cusId)) {
+      alert("Invalid Customer ID format. Use format like CU001.");
+      return;
+    }
+
+    if (brbId !== "" && !BRB_ID_REGEX.test(brbId.toUpperCase()) && !NAME_REGEX.test(brbId)) {
+      alert("Enter a valid Barber ID (e.g., BR001) or barber name.");
+      return;
+    }
+
+    if (srvId !== "" && !SRV_ID_REGEX.test(srvId.toUpperCase()) && !NAME_REGEX.test(srvId)) {
+      alert("Enter a valid Service ID (e.g., SR001) or service name.");
+      return;
+    }
+
+    if (date !== "" && !DATE_REGEX.test(date)) {
+      alert("Please enter a valid date.");
+      return;
+    }
+
+    if (time !== "" && !TIME_24_REGEX.test(time)) {
+      alert("Please enter a valid time.");
+      return;
+    }
 
     let found = false;
     for (let i = 0; i < database.appointments.length; i++) {
       if (database.appointments[i].APT_ID === id) {
-        let updated = { ...database.appointments[i] };
-        if (cusId != "") updated.CUS_ID = cusId;
-        if (brbId != "") updated.BRB_ID = brbId;
-        if (srvId != "") updated.SRV_ID = srvId;
-        if (date != "") updated.APT_DATE = date;
-        if (time != "") updated.APT_TIME = time;
+        const updated = { ...database.appointments[i] };
+        if (cusId !== "") updated.CUS_ID = cusId;
+        if (brbId !== "") updated.BRB_ID = BRB_ID_REGEX.test(brbId.toUpperCase()) ? brbId.toUpperCase() : brbId;
+        if (srvId !== "") updated.SRV_ID = SRV_ID_REGEX.test(srvId.toUpperCase()) ? srvId.toUpperCase() : srvId;
+        if (date !== "") updated.APT_DATE = date;
+        if (time !== "") updated.APT_TIME = formatDisplayTime(time);
+
         database.appointments[i] = updated;
         found = true;
         break;
@@ -477,17 +535,24 @@ function setupAdminPanel() {
       return;
     }
 
+    updateAptForm.reset();
     renderTables();
     alert("Appointment updated.");
   });
 
-  // Delete Appointment
-  document.getElementById("deleteAppointmentForm").addEventListener("submit", (event) => {
+  // --- Delete Appointment ---
+  const deleteAptForm = document.getElementById("deleteAppointmentForm");
+  deleteAptForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const id = toUpperText(trimText(document.getElementById("delete-apt-id").value));
+
+    const id = document.getElementById("delete-apt-id").value.trim().toUpperCase();
+    if (!APT_ID_REGEX.test(id)) {
+      alert("Invalid Appointment ID format. Use format like AP001.");
+      return;
+    }
+
     const updatedList = [];
     let found = false;
-
     for (let i = 0; i < database.appointments.length; i++) {
       if (database.appointments[i].APT_ID === id) {
         found = true;
@@ -506,18 +571,25 @@ function setupAdminPanel() {
     }
 
     database.appointments = updatedList;
-    document.getElementById("delete-apt-id").value = "";
+    deleteAptForm.reset();
     renderTables();
     alert("Appointment deleted.");
   });
 
-  // Update Customer
-  document.getElementById("updateCustomerForm").addEventListener("submit", (event) => {
+  // --- Update Customer ---
+  const updateCusForm = document.getElementById("updateCustomerForm");
+  updateCusForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const id = toUpperText(trimText(document.getElementById("update-cus-id").value));
-    const name = trimText(document.getElementById("update-cus-name").value);
-    const ageText = trimText(document.getElementById("update-cus-age").value);
-    const phone = trimText(document.getElementById("update-cus-phone").value);
+
+    const id = document.getElementById("update-cus-id").value.trim().toUpperCase();
+    const name = document.getElementById("update-cus-name").value.trim();
+    const ageText = document.getElementById("update-cus-age").value.trim();
+    const phone = document.getElementById("update-cus-phone").value.trim();
+
+    if (!CUS_ID_REGEX.test(id)) {
+      alert("Invalid Customer ID format. Use format like CU001.");
+      return;
+    }
 
     let index = -1;
     for (let i = 0; i < database.customers.length; i++) {
@@ -532,26 +604,26 @@ function setupAdminPanel() {
       return;
     }
 
-    let updated = { ...database.customers[index] };
+    const updated = { ...database.customers[index] };
 
-    if (name != "") {
-      if (!isLettersOnly(name)) {
+    if (name !== "") {
+      if (!NAME_REGEX.test(name)) {
         alert("Customer name must contain letters and spaces only.");
         return;
       }
       updated.CUS_NAME = name;
     }
 
-    if (ageText != "") {
-      if (!isValidAge(ageText)) {
-        alert("Please enter a valid age.");
+    if (ageText !== "") {
+      if (!AGE_REGEX.test(ageText)) {
+        alert("Please enter a valid age between 1 and 120.");
         return;
       }
-      updated.CUS_AGE = parseInt(ageText);
+      updated.CUS_AGE = parseInt(ageText, 10);
     }
 
-    if (phone != "") {
-      if (!isValidPhone(phone)) {
+    if (phone !== "") {
+      if (!PHONE_REGEX.test(phone)) {
         alert("Phone number must be 11 digits starting with 09.");
         return;
       }
@@ -559,17 +631,24 @@ function setupAdminPanel() {
     }
 
     database.customers[index] = updated;
+    updateCusForm.reset();
     renderTables();
     alert("Customer updated.");
   });
 
-  // Delete Customer
-  document.getElementById("deleteCustomerForm").addEventListener("submit", (event) => {
+  // --- Delete Customer ---
+  const deleteCusForm = document.getElementById("deleteCustomerForm");
+  deleteCusForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const id = toUpperText(trimText(document.getElementById("delete-cus-id").value));
+
+    const id = document.getElementById("delete-cus-id").value.trim().toUpperCase();
+    if (!CUS_ID_REGEX.test(id)) {
+      alert("Invalid Customer ID format. Use format like CU001.");
+      return;
+    }
+
     const updatedList = [];
     let found = false;
-
     for (let i = 0; i < database.customers.length; i++) {
       if (database.customers[i].CUS_ID === id) {
         found = true;
@@ -588,17 +667,18 @@ function setupAdminPanel() {
     }
 
     database.customers = updatedList;
-    document.getElementById("delete-cus-id").value = "";
+    deleteCusForm.reset();
     renderTables();
     alert("Customer deleted.");
   });
 
-  // Add Barber
-  document.getElementById("addBarberForm").addEventListener("submit", (event) => {
+  // --- Add Barber ---
+  const addBrbForm = document.getElementById("addBarberForm");
+  addBrbForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const name = trimText(document.getElementById("add-brb-name").value);
 
-    if (!isLettersOnly(name)) {
+    const name = document.getElementById("add-brb-name").value.trim();
+    if (!NAME_REGEX.test(name)) {
       alert("Barber name must contain letters and spaces only.");
       return;
     }
@@ -608,18 +688,25 @@ function setupAdminPanel() {
       BRB_NAME: name
     });
 
-    document.getElementById("add-brb-name").value = "";
+    addBrbForm.reset();
     renderTables();
     alert("Barber added.");
   });
 
-  // Update Barber
-  document.getElementById("updateBarberForm").addEventListener("submit", (event) => {
+  // --- Update Barber ---
+  const updateBrbForm = document.getElementById("updateBarberForm");
+  updateBrbForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const id = toUpperText(trimText(document.getElementById("update-brb-id").value));
-    const name = trimText(document.getElementById("update-brb-name").value);
 
-    if (!isLettersOnly(name)) {
+    const id = document.getElementById("update-brb-id").value.trim().toUpperCase();
+    const name = document.getElementById("update-brb-name").value.trim();
+
+    if (!BRB_ID_REGEX.test(id)) {
+      alert("Invalid Barber ID format. Use format like BR001.");
+      return;
+    }
+
+    if (!NAME_REGEX.test(name)) {
       alert("Barber name must contain letters and spaces only.");
       return;
     }
@@ -638,17 +725,24 @@ function setupAdminPanel() {
       return;
     }
 
+    updateBrbForm.reset();
     renderTables();
     alert("Barber updated.");
   });
 
-  // Delete Barber
-  document.getElementById("deleteBarberForm").addEventListener("submit", (event) => {
+  // --- Delete Barber ---
+  const deleteBrbForm = document.getElementById("deleteBarberForm");
+  deleteBrbForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const id = toUpperText(trimText(document.getElementById("delete-brb-id").value));
+
+    const id = document.getElementById("delete-brb-id").value.trim().toUpperCase();
+    if (!BRB_ID_REGEX.test(id)) {
+      alert("Invalid Barber ID format. Use format like BR001.");
+      return;
+    }
+
     const updatedList = [];
     let found = false;
-
     for (let i = 0; i < database.barbers.length; i++) {
       if (database.barbers[i].BRB_ID === id) {
         found = true;
@@ -667,18 +761,19 @@ function setupAdminPanel() {
     }
 
     database.barbers = updatedList;
-    document.getElementById("delete-brb-id").value = "";
+    deleteBrbForm.reset();
     renderTables();
     alert("Barber deleted.");
   });
 
-  // Add Service
-  document.getElementById("addServiceForm").addEventListener("submit", (event) => {
+  // --- Add Service ---
+  const addSrvForm = document.getElementById("addServiceForm");
+  addSrvForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const type = document.getElementById("add-srv-type").value;
 
-    if (type === "") {
-      alert("Please select a service type.");
+    const type = document.getElementById("add-srv-type").value;
+    if (!/^(Haircut|Shave|Hair dye)$/.test(type)) {
+      alert("Please select a valid service type.");
       return;
     }
 
@@ -687,18 +782,24 @@ function setupAdminPanel() {
       SRV_TYPE: type
     });
 
-    document.getElementById("add-srv-type").value = "";
+    addSrvForm.reset();
     renderTables();
     alert("Service added.");
   });
 
-  // Delete Service
-  document.getElementById("deleteServiceForm").addEventListener("submit", (event) => {
+  // --- Delete Service ---
+  const deleteSrvForm = document.getElementById("deleteServiceForm");
+  deleteSrvForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const id = toUpperText(trimText(document.getElementById("delete-srv-id").value));
+
+    const id = document.getElementById("delete-srv-id").value.trim().toUpperCase();
+    if (!SRV_ID_REGEX.test(id)) {
+      alert("Invalid Service ID format. Use format like SR001.");
+      return;
+    }
+
     const updatedList = [];
     let found = false;
-
     for (let i = 0; i < database.services.length; i++) {
       if (database.services[i].SRV_ID === id) {
         found = true;
@@ -717,17 +818,22 @@ function setupAdminPanel() {
     }
 
     database.services = updatedList;
-    document.getElementById("delete-srv-id").value = "";
+    deleteSrvForm.reset();
     renderTables();
     alert("Service deleted.");
   });
 
-  if (typeof(adminModal.getAttribute("open")) === "string") {
+  // Render tables immediately if the admin panel is open by default (staff.html)
+  if (adminModal.open) {
     renderTables();
   }
 }
 
-// --- Mobile Menu Toggle ---
+/* ============================================================================
+   8. MOBILE NAVIGATION MENU TOGGLE
+   ============================================================================ */
+
+// Toggles the mobile navigation dropdown menu on smaller viewports
 function setupMobileMenu() {
   const menuBtn = document.getElementById("menuToggleBtn");
   const nav = document.querySelector(".primary-nav");
@@ -737,15 +843,15 @@ function setupMobileMenu() {
   }
 
   menuBtn.addEventListener("click", () => {
-    if (nav.getAttribute("class") === "primary-nav open") {
-      nav.setAttribute("class", "primary-nav");
-    } else {
-      nav.setAttribute("class", "primary-nav open");
-    }
+    const isOpen = nav.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", String(isOpen));
   });
 }
 
-// --- Initialize on Page Load ---
+/* ============================================================================
+   9. INITIALIZE APPLICATION ON PAGE LOAD
+   ============================================================================ */
+
 window.addEventListener("load", () => {
   setupReservationForm();
   setupStaffLogin();

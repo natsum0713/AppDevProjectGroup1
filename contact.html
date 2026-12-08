@@ -18,7 +18,7 @@
         <strong class="brand-logo__title">Pulido's Barber</strong>
         <span class="brand-logo__sub">CUTS AND SHAVES</span>
       </a>
-      <button type="button" id="menuToggleBtn" class="menu-toggle">☰ Menu</button>
+      <button type="button" id="menuToggleBtn" class="menu-toggle" aria-expanded="false">☰ Menu</button>
       <nav class="primary-nav">
         <ul>
           <li><a href="index.html">Home</a></li>
@@ -50,7 +50,7 @@
         </div>
 
         <!-- Form -->
-        <form id="reservationForm" action="mailto:pulidosbarber@gmail.com" method="get" class="reservation-form">
+        <form id="reservationForm" action="#" method="POST" class="reservation-form">
           <!-- Row 1: Name & Age -->
           <div class="form-row-2">
             <div>
@@ -71,6 +71,8 @@
                 type="number"
                 id="age"
                 name="age"
+                min="1"
+                max="120"
                 placeholder="Your age"
                 required
                 class="form-control"
@@ -225,7 +227,7 @@
         </div>
 
         <p class="shop-aside__note">
-          Step-free entry. All-gender space. Need an accommodation? Call or email before your visit-we're here to help.
+          Step-free entry. All-gender space. Need an accommodation? Call or email before your visit — we're here to help.
         </p>
       </aside>
 
@@ -244,7 +246,7 @@
 
         <article class="faq-item">
           <h3>Need to change your booking?</h3>
-          <p>Call or email at least 24 hours before your appointment to cancel or reschedule</p>
+          <p>Call or email at least 24 hours before your appointment to cancel or reschedule.</p>
         </article>
 
         <article class="faq-item">
@@ -257,7 +259,7 @@
 
   <section class="cta-band">
     <div class="container">
-      <p class="eyebrow">FIND YOUR WAY TO PULIDOS BARBER</p>
+      <p class="eyebrow">FIND YOUR WAY TO PULIDO'S BARBER</p>
       <h2 class="cta-band__headline">Your chair is waiting.</h2>
       <p class="lead-text">
         A question, a new look, or your next appointment. We're happy to help.
@@ -278,7 +280,7 @@
           <h4 class="footer-heading">COME ON IN</h4>
           <div class="footer-locations">
             <p>Branch 1: 1230 Loyola St., Padre Noval St., Sampaloc, Manila, Philippines, 1008</p>
-            <p>Branch 2: 1164 Dos Castillas cor Dapitan st. Sampaloc, Manila, Philippines</p>
+            <p>Branch 2: 1164 Dos Castillas cor. Dapitan St. Sampaloc, Manila, Philippines</p>
           </div>
         </div>
 

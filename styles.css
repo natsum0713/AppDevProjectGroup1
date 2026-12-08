@@ -1054,6 +1054,10 @@ dialog::backdrop {
 }
 
 /* Admin Panel */
+body > #admin-panel-modal[open] {
+  margin: 1.5rem auto;
+}
+
 #admin-panel-modal {
   width: min(68rem, calc(100vw - 2rem));
   max-height: calc(100vh - 3rem);
@@ -1218,7 +1222,8 @@ dialog::backdrop {
   color: var(--color-terracotta);
 }
 
-#tab-barber article:first-child h3 {
+#tab-barber article:first-child h3,
+#tab-service article:first-child h3 {
   color: var(--color-ink);
 }
 
@@ -1271,20 +1276,13 @@ dialog::backdrop {
   font-weight: 500;
 }
 
-#tab-barber article:first-child button[type="submit"] {
+#tab-barber article:first-child button[type="submit"],
+#tab-service article:first-child button[type="submit"] {
   background-color: var(--color-forest-dark);
 }
 
 #admin-panel-modal article:last-child button[type="submit"] {
   background-color: var(--color-danger);
-}
-
-.element {
-  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
-}
-
-.element:hover {
-  transform: translateY(-3px);
 }
 
 .editorial-card,
